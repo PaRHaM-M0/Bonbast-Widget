@@ -43,9 +43,13 @@ jobs:
           echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/release.p12"
           echo "SIGNING_STORE_FILE=$RUNNER_TEMP/release.p12" >> "$GITHUB_ENV"
 
+      # Builds made in the old CookBook repo reached versionCode 2. Run numbers restart in this repo,
+      # so add an offset: versions must only go up or Android refuses to update the installed app.
+      - name: Compute version code
+        run: echo "VERSION_CODE=$((GITHUB_RUN_NUMBER + 10))" >> "$GITHUB_ENV"
+
       - name: Test and build
         env:
-          VERSION_CODE: ${{ github.run_number }}
           SIGNING_STORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           SIGNING_KEY_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           SIGNING_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
@@ -78,7 +82,7 @@ jobs:
         id: apk
         run: |
           cp app/build/outputs/apk/release/app-release.apk BonbastWidget.apk
-          echo "version=1.0.${{ github.run_number }}" >> "$GITHUB_OUTPUT"
+          echo "version=1.0.$VERSION_CODE" >> "$GITHUB_OUTPUT"
 
       - uses: actions/upload-artifact@v7
         with:
