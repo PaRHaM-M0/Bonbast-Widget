@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">نرخ لحظه‌ای</string>
+    <string name="widget_name">دلار، دلار کانادا و طلا</string>
+    <string name="widget_description">قیمت لحظه‌ای دلار آمریکا، دلار کانادا و طلای ۱۸ عیار از بن‌بست</string>
+
+    <string name="usd">دلار آمریکا</string>
+    <string name="cad">دلار کانادا</string>
+    <string name="gold">طلای ۱۸ عیار (گرم)</string>
+    <string name="gold_short">طلا ۱۸ (گرم)</string>
+    <string name="toman">تومان</string>
+    <string name="sell">فروش</string>
+    <string name="buy_price">خرید: %1$s</string>
+    <string name="placeholder">—</string>
+
+    <string name="status_loading">در حال دریافت…</string>
+    <string name="status_empty">لمس ↻ برای دریافت قیمت</string>
+    <string name="status_source">بن‌بست · تومان</string>
+    <string name="status_updated">بن‌بست · %1$s</string>
+    <string name="status_updated_long">آخرین به‌روزرسانی بن‌بست: %1$s (به وقت تهران)</string>
+
+    <string name="refresh">به‌روزرسانی</string>
+    <string name="settings">تنظیمات ویجت</string>
+    <string name="interval_title">هر چند وقت ویجت به‌روز شود؟</string>
+    <string name="interval_minutes">%1$s دقیقه</string>
+    <string name="interval_note">ویجت فقط وقتی صفحه گوشی روشن است به‌روز می‌شود و گوشی را بیدار نمی‌کند، پس باتری مصرف نمی‌شود. با روشن شدن صفحه، قیمت‌ها فوراً تازه می‌شوند. داخل برنامه هر ۳۰ ثانیه به‌روز می‌شود.</string>
+    <string name="persian_digits">نمایش اعداد فارسی</string>
+    <string name="add_widget">افزودن ویجت به صفحه اصلی</string>
+    <string name="add_widget_manual">روی صفحه اصلی انگشت را نگه دارید ← ویجت‌ها ← «نرخ لحظه‌ای»</string>
+    <string name="source_note">منبع: bonbast.com — قیمت‌ها به تومان (بازار آزاد)</string>
+    <string name="refresh_desc">به‌روزرسانی قیمت‌ها</string>
+</resources>
