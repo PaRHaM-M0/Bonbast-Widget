@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Persian. English (default): values/strings.xml. Keep both files in sync. -->
+<resources>
+    <string name="app_name">نرخ لحظه‌ای</string>
+    <string name="widget_name">نرخ لحظه‌ای</string>
+    <string name="widget_description">قیمت لحظه‌ای ارز، طلا و سکه از بن‌بست. اندازه قابل تغییر؛ پیش‌فرض ۲×۲.</string>
+    <string name="source_name">بن‌بست</string>
+
+    <string name="toman">تومان</string>
+    <string name="dollar_unit">دلار</string>
+    <string name="buy_price">خرید: %1$s</string>
+    <string name="placeholder">—</string>
+
+    <string name="status_loading">در حال دریافت…</string>
+    <string name="status_empty">لمس ↻ برای دریافت قیمت</string>
+    <string name="status_source">بن‌بست · تومان</string>
+    <string name="status_updated">بن‌بست · %1$s</string>
+    <string name="status_updated_long">آخرین به‌روزرسانی بن‌بست: %1$s (به وقت تهران)</string>
+
+    <string name="error_offline">اینترنت در دسترس نیست</string>
+    <string name="error_offline_short">آفلاین</string>
+    <string name="error_timeout">پاسخی از بن‌بست نیامد</string>
+    <string name="error_timeout_short">بی‌پاسخ</string>
+    <string name="error_blocked">بن‌بست دسترسی را بست (شاید VPN لازم باشد)</string>
+    <string name="error_blocked_short">مسدود</string>
+    <string name="error_server">خطای سرور بن‌بست</string>
+    <string name="error_server_short">خطای سرور</string>
+    <string name="error_other">خطا در دریافت قیمت</string>
+    <string name="error_other_short">خطا</string>
+
+    <string name="refresh">به‌روزرسانی</string>
+    <string name="refresh_desc">به‌روزرسانی قیمت‌ها</string>
+    <string name="settings">تنظیمات</string>
+
+    <string name="settings_items">موارد ویجت</string>
+    <string name="items_count">%1$s از %2$s انتخاب شده</string>
+    <string name="items_choose">انتخاب موارد</string>
+    <string name="items_choose_title">حداکثر %1$s مورد انتخاب کنید</string>
+    <string name="items_limit">حداکثر %1$s مورد را می‌توانید انتخاب کنید</string>
+    <string name="items_min">دست‌کم یک مورد باید بماند</string>
+    <string name="items_note">ویجت آن‌ها را به همین ترتیب نشان می‌دهد. اگر جا برای همه نباشد، موارد اول نمایش داده می‌شوند.</string>
+    <string name="move_up">انتقال به بالا</string>
+    <string name="move_down">انتقال به پایین</string>
+    <string name="remove">حذف</string>
+
+    <string name="settings_language">زبان</string>
+    <string name="lang_fa">فارسی</string>
+    <string name="lang_en">English (انگلیسی)</string>
+    <string name="lang_system">زبان گوشی</string>
+
+    <string name="settings_text_size">اندازهٔ نوشته‌های ویجت</string>
+    <string name="text_size_0">کوچک</string>
+    <string name="text_size_1">پیش‌فرض</string>
+    <string name="text_size_2">بزرگ</string>
+    <string name="text_size_3">خیلی بزرگ</string>
+    <string name="text_size_4">بسیار بزرگ</string>
+
+    <string name="settings_interval">فاصلهٔ به‌روزرسانی ویجت</string>
+    <string name="interval_15">هر ۱۵ دقیقه</string>
+    <string name="interval_30">هر ۳۰ دقیقه</string>
+    <string name="interval_60">هر ۱ ساعت</string>
+    <string name="interval_120">هر ۲ ساعت</string>
+    <string name="interval_240">هر ۴ ساعت</string>
+    <string name="interval_720">هر ۱۲ ساعت</string>
+    <string name="interval_1440">هر ۲۴ ساعت</string>
+    <string name="interval_note">ویجت فقط وقتی صفحهٔ گوشی روشن است به‌روز می‌شود و گوشی را بیدار نمی‌کند، پس باتری مصرف نمی‌شود. به‌روزرسانیِ عقب‌افتاده با روشن شدن صفحه فوراً انجام می‌شود. داخل برنامه هر ۳۰ ثانیه به‌روز می‌شود.</string>
+
+    <string name="persian_digits">نمایش اعداد فارسی</string>
+    <string name="add_widget">افزودن ویجت به صفحهٔ اصلی</string>
+    <string name="add_widget_manual">روی صفحهٔ اصلی انگشت را نگه دارید ← ویجت‌ها ← «نرخ لحظه‌ای»</string>
+    <string name="resize_hint">تغییر اندازه: انگشت را روی ویجت نگه دارید و دستگیره‌ها را بکشید. ویجت با هر اندازه‌ای از ۱×۱ به بالا هماهنگ می‌شود؛ پیش‌فرض ۲×۲ است.</string>
+    <string name="source_note">منبع: bonbast.com — قیمت‌ها به تومان (بازار آزاد)</string>
+    <string name="version">نسخهٔ %1$s</string>
+    <string name="cancel">انصراف</string>
+    <string name="done">تأیید</string>
+
+    <string name="preview_usd">دلار آمریکا</string>
+    <string name="preview_cad">دلار کانادا</string>
+    <string name="preview_gold">طلای ۱۸ عیار</string>
+    <string name="preview_usd_price">۲۶۹٬۳۰۰</string>
+    <string name="preview_cad_price">۱۸۹٬۰۰۰</string>
+    <string name="preview_gold_price">۲۶٫۴م</string>
+</resources>

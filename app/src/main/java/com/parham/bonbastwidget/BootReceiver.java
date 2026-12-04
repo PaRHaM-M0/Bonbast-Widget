@@ -16,6 +16,6 @@ public class BootReceiver extends BroadcastReceiver {
         if (!UpdateScheduler.hasWidgets(context)) return;
         UpdateScheduler.schedule(context);
         final PendingResult pending = goAsync();
-        PriceRepository.refresh(context, false, error -> pending.finish());
+        PriceRepository.refresh(context, PriceRepository.Mode.IF_STALE, error -> pending.finish());
     }
 }

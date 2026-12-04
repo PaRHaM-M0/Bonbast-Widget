@@ -9,13 +9,13 @@ import android.content.Intent;
 import android.os.SystemClock;
 
 /**
- * Keeps the widget "live".
+ * Refreshes the widget every 15 minutes … 24 hours (see {@link Settings#INTERVALS}).
  *
- * <p>The widget framework's own {@code updatePeriodMillis} cannot go below 30 minutes, so the
- * widget uses a repeating <b>non-wakeup</b> alarm ({@link AlarmManager#ELAPSED_REALTIME}). Such an
- * alarm never wakes a sleeping phone: while the screen is off nothing runs (no battery drain), and
- * as soon as the phone wakes up the overdue alarm fires and the prices refresh. Android enforces a
- * one-minute minimum for repeating alarms, which is also the fastest interval offered.
+ * <p>The widget framework's own {@code updatePeriodMillis} wakes the phone and cannot be changed
+ * at runtime, so it is disabled (0) and a repeating <b>non-wakeup</b> alarm
+ * ({@link AlarmManager#ELAPSED_REALTIME}) is used instead. Such an alarm never wakes a sleeping
+ * phone: while the screen is off nothing runs, and as soon as the phone wakes up an overdue alarm
+ * fires and the prices refresh. No exact-alarm permission is needed.
  */
 public final class UpdateScheduler {
 
@@ -35,8 +35,8 @@ public final class UpdateScheduler {
         PendingIntent pi = pendingIntent(context);
         alarms.cancel(pi);
         if (!hasWidgets(context)) return;
-        long interval = new PriceStore(context).intervalMinutes() * 60_000L;
-        alarms.setRepeating(AlarmManager.ELAPSED_REALTIME,
+        long interval = new Settings(context).intervalMinutes() * 60_000L;
+        alarms.setInexactRepeating(AlarmManager.ELAPSED_REALTIME,
                 SystemClock.elapsedRealtime() + interval, interval, pi);
     }
 
