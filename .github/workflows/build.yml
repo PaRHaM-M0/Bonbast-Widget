@@ -92,8 +92,8 @@ jobs:
       - name: Test report
         if: always()
         run: |
-          python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"
-          import glob, xml.etree.ElementTree as ET
+          python3 - <<'PY'
+          import glob, os, xml.etree.ElementTree as ET
           t = f = e = s = 0
           failed = []
           for x in glob.glob("app/build/test-results/testDebugUnitTest/*.xml"):
@@ -101,11 +101,16 @@ jobs:
               t += int(r.get("tests")); f += int(r.get("failures")); e += int(r.get("errors")); s += int(r.get("skipped"))
               for case in r.iter("testcase"):
                   for bad in list(case.findall("failure")) + list(case.findall("error")):
-                      failed.append(f"- `{case.get('classname')}.{case.get('name')}`: {(bad.get('message') or '').strip()[:300]}")
-          print(f"### Unit tests: {t} run, {f} failed, {e} errors, {s} skipped")
-          print("\n".join(failed))
+                      msg = " ".join((bad.get("message") or "").split())[:300]
+                      failed.append(f"{case.get('classname')}.{case.get('name')}: {msg}")
+          summary = f"Unit tests: {t} run, {f} failed, {e} errors, {s} skipped"
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as out:
+              out.write(f"### {summary}\n" + "".join(f"- `{x}`\n" for x in failed))
+          # Annotations: visible on the run page and through the API.
+          print(f"::notice title=Unit tests::{summary}")
+          for x in failed:
+              print(f"::error title=Test failed::{x}")
           PY
-          cat "$GITHUB_STEP_SUMMARY"
 
       # Report results as annotations (visible on the run page and through the API).
       - name: Verify APK

@@ -27,7 +27,7 @@
 | ⏱ **Update interval** | 15 min, 30 min, 1 h, 2 h, 4 h, 12 h or 24 h, and every 30 s while the app is open. Tap ↻ for an instant update. |
 | 🔋 **Battery friendly** | Updates only while the screen is on and never wakes the phone ([how](#how-live-updates-work)). |
 | ▲▼ **Trends** | Green ▲ / red ▼ for the last change; the app also shows its size, the buy price and Bonbast's update time (Tehran). |
-| 🪶 **Tiny and private** | No libraries, no ads, no trackers, no account. The APK is about 30 KB. |
+| 🪶 **Tiny and private** | No libraries, no ads, no trackers, no account. The APK is about 55 KB. |
 
 ## Install
 

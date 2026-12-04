@@ -78,6 +78,9 @@ public class MainActivity extends Activity {
         findViewById(R.id.set_interval).setOnClickListener(v -> chooseInterval());
 
         CompoundButton digits = findViewById(R.id.persian_digits);
+        // The setting is the source of truth: don't let recreate() restore a stale checked state
+        // (that would fire the listener and undo the digit change that comes with a new language).
+        digits.setSaveEnabled(false);
         digits.setChecked(settings.persianDigits());
         digits.setOnCheckedChangeListener((b, on) -> {
             settings.setPersianDigits(on);
