@@ -2,8 +2,18 @@ plugins {
     id("com.android.application")
 }
 
-// CI passes the run number so every build installs as an update over the previous one.
-val buildNumber = (System.getenv("VERSION_CODE") ?: "1").toInt()
+// ---- Versioning -------------------------------------------------------------------------------
+// VERSION_NAME in gradle.properties is the single source of truth (Semantic Versioning).
+// versionCode = MAJOR * 10000 + MINOR * 100 + PATCH, so it always grows with the version
+// (2.0.0 -> 20000, 2.1.3 -> 20103) and Android accepts every new release as an update.
+// CI may append a pre-release suffix for test builds (e.g. "-dev.42"); the code stays the same.
+val semver: String = providers.gradleProperty("VERSION_NAME").get().trim()
+val semverMatch = Regex("""^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$""").matchEntire(semver)
+    ?: throw GradleException("VERSION_NAME must be MAJOR.MINOR.PATCH, got '$semver'")
+val (vMajor, vMinor, vPatch) = semverMatch.destructured.toList().map { it.toInt() }
+require(vMinor < 100 && vPatch < 100) { "MINOR and PATCH must be below 100 for versionCode" }
+val appVersionCode = vMajor * 10000 + vMinor * 100 + vPatch
+val appVersionName = semver + System.getenv("VERSION_SUFFIX").orEmpty()
 
 // Release signing. Every build must use the SAME key, otherwise Android refuses to install an
 // update over the previous version. The repo carries a dedicated key for this personal app
@@ -20,8 +30,8 @@ android {
         applicationId = "com.parham.bonbastwidget"
         minSdk = 26
         targetSdk = 35
-        versionCode = buildNumber
-        versionName = "1.0.$buildNumber"
+        versionCode = appVersionCode
+        versionName = appVersionName
     }
 
     signingConfigs {

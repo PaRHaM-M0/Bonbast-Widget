@@ -1,16 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+    Size: placed as 2×2 by default, freely resizable from 1×1 up to the whole screen.
+      * minWidth / minHeight 110dp = 2 cells on Android 8–11 ((n × 70) − 30 dp).
+      * targetCellWidth / targetCellHeight = 2 cells on Android 12+.
+      * minResize 40dp = 1 cell, no maximum.
+    updatePeriodMillis is 0: the framework's period wakes the phone and cannot follow the in-app
+    interval, so UpdateScheduler's non-wakeup alarm refreshes instead.
+-->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
     android:description="@string/widget_description"
-    android:initialKeyguardLayout="@layout/widget_prices"
-    android:initialLayout="@layout/widget_prices"
-    android:minWidth="180dp"
+    android:initialKeyguardLayout="@layout/widget_initial"
+    android:initialLayout="@layout/widget_initial"
+    android:minWidth="110dp"
     android:minHeight="110dp"
-    android:minResizeWidth="150dp"
-    android:minResizeHeight="100dp"
+    android:minResizeWidth="40dp"
+    android:minResizeHeight="40dp"
     android:previewImage="@mipmap/ic_launcher"
-    android:previewLayout="@layout/widget_prices"
+    android:previewLayout="@layout/widget_preview"
     android:resizeMode="horizontal|vertical"
-    android:targetCellWidth="3"
+    android:targetCellWidth="2"
     android:targetCellHeight="2"
-    android:updatePeriodMillis="1800000"
+    android:updatePeriodMillis="0"
     android:widgetCategory="home_screen|keyguard" />

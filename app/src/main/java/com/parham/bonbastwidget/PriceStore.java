@@ -4,27 +4,26 @@ import android.content.Context;
 import android.content.SharedPreferences;
 
 /**
- * Last known prices, the up/down direction of each price, the refresh status and user settings.
- * Everything lives in one SharedPreferences file so the widget can render instantly (even offline).
+ * Last known prices, the up/down direction of each price and the refresh status. Everything lives
+ * in one SharedPreferences file so the widget can render instantly (even offline).
  */
 public final class PriceStore {
 
-    public static final String USD = "usd", CAD = "cad", GOLD = "gold";
+    /** Why the last refresh failed. Stored as a code so it can be shown in either language. */
+    public static final String ERROR_OFFLINE = "offline", ERROR_TIMEOUT = "timeout",
+            ERROR_BLOCKED = "blocked", ERROR_SERVER = "server", ERROR_OTHER = "other";
 
-    private static final String PREFS = "prices";
     private static final String K_PRICES = "prices_json";
-    private static final String K_ERROR = "last_error";
+    private static final String K_ERROR = "last_error_code";
     private static final String K_ERROR_AT = "last_error_at";
-    private static final String K_LOADING = "loading";
-    private static final String K_INTERVAL = "interval_minutes";
-    private static final String K_PERSIAN_DIGITS = "persian_digits";
-
-    public static final int DEFAULT_INTERVAL_MINUTES = 1;
+    private static final String K_LOADING_AT = "loading_since";
+    /** Version 1 stored a Persian sentence here; drop it so it is never shown in English. */
+    private static final String K_LEGACY_ERROR = "last_error";
 
     private final SharedPreferences prefs;
 
     public PriceStore(Context context) {
-        prefs = context.getApplicationContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        prefs = context.getApplicationContext().getSharedPreferences(Settings.PREFS, Context.MODE_PRIVATE);
     }
 
     // ---- prices ----
@@ -39,64 +38,70 @@ public final class PriceStore {
         SharedPreferences.Editor e = prefs.edit()
                 .putString(K_PRICES, p.toJson())
                 .remove(K_ERROR)
-                .remove(K_ERROR_AT);
+                .remove(K_ERROR_AT)
+                .remove(K_LEGACY_ERROR);
         if (old != null) {
-            trend(e, USD, old.usdSell, p.usdSell);
-            trend(e, CAD, old.cadSell, p.cadSell);
-            trend(e, GOLD, old.goldGram, p.goldGram);
+            for (Catalog.Item item : Catalog.all()) trend(e, item.id, old.sell(item), p.sell(item));
         }
         e.apply();
     }
 
-    private static void trend(SharedPreferences.Editor e, String key, long before, long now) {
+    private static void trend(SharedPreferences.Editor e, String id, double before, double now) {
         if (before <= 0 || now <= 0 || before == now) return; // keep the previous direction
-        e.putInt("dir_" + key, now > before ? 1 : -1);
-        e.putLong("delta_" + key, now - before);
+        e.putInt("dir_" + id, now > before ? 1 : -1);
+        e.putFloat("change_" + id, (float) (now - before));
     }
 
     /** +1 went up, -1 went down, 0 unknown. Stays until the price moves again. */
-    public int direction(String key) {
-        return prefs.getInt("dir_" + key, 0);
+    public int direction(Catalog.Item item) {
+        return prefs.getInt("dir_" + item.id, 0);
     }
 
-    /** Size of the last change in Toman (signed). */
-    public long delta(String key) {
-        return prefs.getLong("delta_" + key, 0);
+    /** Size of the last change in the item's unit (signed). */
+    public double change(Catalog.Item item) {
+        return prefs.getFloat("change_" + item.id, 0f);
     }
 
     // ---- status ----
 
-    public void setError(String message) {
-        prefs.edit().putString(K_ERROR, message).putLong(K_ERROR_AT, System.currentTimeMillis()).apply();
+    public void setError(String code) {
+        prefs.edit().putString(K_ERROR, code).putLong(K_ERROR_AT, System.currentTimeMillis()).apply();
     }
 
+    /** One of the ERROR_* codes, or null after a successful refresh. */
     public String error() {
         return prefs.getString(K_ERROR, null);
     }
 
     public void setLoading(boolean loading) {
-        prefs.edit().putBoolean(K_LOADING, loading).apply();
+        prefs.edit().putLong(K_LOADING_AT, loading ? System.currentTimeMillis() : 0).apply();
     }
 
+    /** True while a refresh runs. Expires after a minute in case the process died mid-refresh. */
     public boolean loading() {
-        return prefs.getBoolean(K_LOADING, false);
+        long since = System.currentTimeMillis() - prefs.getLong(K_LOADING_AT, 0);
+        return since >= 0 && since < 60_000;
     }
 
-    // ---- settings ----
-
-    public int intervalMinutes() {
-        return prefs.getInt(K_INTERVAL, DEFAULT_INTERVAL_MINUTES);
-    }
-
-    public void setIntervalMinutes(int minutes) {
-        prefs.edit().putInt(K_INTERVAL, minutes).apply();
-    }
-
-    public boolean persianDigits() {
-        return prefs.getBoolean(K_PERSIAN_DIGITS, true);
-    }
-
-    public void setPersianDigits(boolean on) {
-        prefs.edit().putBoolean(K_PERSIAN_DIGITS, on).apply();
+    /** Localized text for an error code. {@code shortForm} is for narrow widgets. */
+    public static String errorText(Context localized, String code, boolean shortForm) {
+        int id;
+        switch (code) {
+            case ERROR_OFFLINE:
+                id = shortForm ? R.string.error_offline_short : R.string.error_offline;
+                break;
+            case ERROR_TIMEOUT:
+                id = shortForm ? R.string.error_timeout_short : R.string.error_timeout;
+                break;
+            case ERROR_BLOCKED:
+                id = shortForm ? R.string.error_blocked_short : R.string.error_blocked;
+                break;
+            case ERROR_SERVER:
+                id = shortForm ? R.string.error_server_short : R.string.error_server;
+                break;
+            default:
+                id = shortForm ? R.string.error_other_short : R.string.error_other;
+        }
+        return localized.getString(id);
     }
 }

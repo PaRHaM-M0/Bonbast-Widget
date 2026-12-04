@@ -13,24 +13,43 @@ import java.util.concurrent.Executors;
 /** Runs refreshes one at a time on a background thread and keeps widgets + store in sync. */
 public final class PriceRepository {
 
+    public enum Mode {
+        /** The user tapped refresh: always fetch (except a double tap). */
+        MANUAL,
+        /** The repeating alarm or the open app: fetch unless another refresh just happened. */
+        LIVE,
+        /** Widget added, phone rebooted, app updated: fetch only if the prices are older than the interval. */
+        IF_STALE
+    }
+
     public interface Callback {
-        /** Called on the main thread. {@code error} is null on success. */
-        void onDone(String error);
+        /** Called on the main thread. {@code errorCode} is null on success (see PriceStore.ERROR_*). */
+        void onDone(String errorCode);
     }
 
     private static final ExecutorService EXECUTOR = Executors.newSingleThreadExecutor();
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
-    /** Requests that arrive this soon after a successful fetch reuse it (bonbast updates ~30 s). */
-    private static final long DEDUP_MS = 10_000;
 
     private PriceRepository() {
     }
 
+    /** How old the prices may be before {@code mode} fetches new ones. */
+    static long maxAgeMs(Mode mode, int intervalMinutes) {
+        switch (mode) {
+            case MANUAL:
+                return 2_000;
+            case LIVE:
+                return 10_000; // bonbast itself updates about every 30 seconds
+            default:
+                return intervalMinutes * 60_000L - 30_000; // alarms are inexact by a few seconds
+        }
+    }
+
     /**
-     * Fetch fresh prices, store them, redraw every widget. {@code done} runs on the main thread
-     * (may be null). Safe to call from a BroadcastReceiver together with goAsync().
+     * Fetch fresh prices if needed, store them, redraw every widget. {@code done} runs on the main
+     * thread (may be null). Safe to call from a BroadcastReceiver together with goAsync().
      */
-    public static void refresh(Context context, boolean force, Callback done) {
+    public static void refresh(Context context, Mode mode, Callback done) {
         final Context app = context.getApplicationContext();
         EXECUTOR.execute(() -> {
             PriceStore store = new PriceStore(app);
@@ -38,15 +57,13 @@ public final class PriceRepository {
             Prices last = store.prices();
             long age = last == null ? Long.MAX_VALUE : System.currentTimeMillis() - last.fetchedAt;
             if (age < 0) age = Long.MAX_VALUE; // clock moved backwards
-            // A manual tap always refreshes (unless it is a double tap); automatic triggers dedupe.
-            boolean recentEnough = age < (force ? 2_000 : DEDUP_MS);
-            if (!recentEnough) {
+            if (age >= maxAgeMs(mode, new Settings(app).intervalMinutes())) {
                 store.setLoading(true);
                 PriceWidgetProvider.renderAll(app);
                 try {
                     store.save(BonbastClient.fetch(app));
                 } catch (IOException | RuntimeException e) {
-                    error = describe(e);
+                    error = classify(e);
                     store.setError(error);
                 } finally {
                     store.setLoading(false);
@@ -60,12 +77,12 @@ public final class PriceRepository {
         });
     }
 
-    private static String describe(Exception e) {
-        if (e instanceof UnknownHostException) return "اینترنت در دسترس نیست";
-        if (e instanceof SocketTimeoutException) return "پاسخی از بن‌بست نیامد";
+    static String classify(Exception e) {
+        if (e instanceof UnknownHostException) return PriceStore.ERROR_OFFLINE;
+        if (e instanceof SocketTimeoutException) return PriceStore.ERROR_TIMEOUT;
         String m = e.getMessage();
-        if (m != null && m.contains("HTTP 403")) return "بن‌بست دسترسی را بست (شاید VPN لازم باشد)";
-        if (m != null && m.contains("HTTP")) return "خطای سرور بن‌بست";
-        return "خطا در دریافت قیمت";
+        if (m != null && m.contains("HTTP 403")) return PriceStore.ERROR_BLOCKED;
+        if (m != null && m.contains("HTTP")) return PriceStore.ERROR_SERVER;
+        return PriceStore.ERROR_OTHER;
     }
 }

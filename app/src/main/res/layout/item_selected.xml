@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A selected widget item in the settings: position, flag, name, move up/down, remove. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:minHeight="44dp"
+    android:orientation="horizontal"
+    android:paddingHorizontal="8dp">
+
+    <TextView
+        android:id="@+id/sel_position"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:minEms="1"
+        android:textColor="@color/text_secondary"
+        android:textSize="13sp" />
+
+    <TextView
+        android:id="@+id/sel_flag"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="8dp"
+        android:textSize="17sp" />
+
+    <TextView
+        android:id="@+id/sel_name"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="8dp"
+        android:layout_weight="1"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:textAlignment="viewStart"
+        android:textColor="@color/text_primary"
+        android:textSize="15sp" />
+
+    <TextView
+        android:id="@+id/sel_up"
+        style="@style/IconButton"
+        android:contentDescription="@string/move_up"
+        android:text="▲" />
+
+    <TextView
+        android:id="@+id/sel_down"
+        style="@style/IconButton"
+        android:contentDescription="@string/move_down"
+        android:text="▼" />
+
+    <TextView
+        android:id="@+id/sel_remove"
+        style="@style/IconButton"
+        android:contentDescription="@string/remove"
+        android:text="✕" />
+</LinearLayout>
